@@ -68,3 +68,24 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+
+## Deploy to Heroku
+
+The same code can run in more than one Heroku account. Nothing in it belongs to one account: `server.js` serves the build, `Procfile` starts it, and the API address comes from a config variable.
+
+For each account:
+
+```
+heroku login
+heroku create <app-name> --remote <remote-name> --buildpack heroku/nodejs
+heroku config:set REACT_APP_API_URL=https://<api-app>.herokuapp.com/api --remote <remote-name>
+git push <remote-name> <branch>:main
+```
+
+- Use a different `<remote-name>` for each account, for example `heroku-second`. `heroku login` switches the active account; run it again before pushing to the other one.
+- `REACT_APP_API_URL` is optional. Without it, the address in `.env.production` is used.
+- The address is written into the build. After changing it, deploy again; a restart is not enough.
+- Everything in a `REACT_APP_` variable is visible to visitors, so never put a secret there.
+- An app that already uses another buildpack also starts with this `Procfile`. Check its buildpacks (`heroku buildpacks`) before deploying there.
+
+To try the production build on your computer: `npm run build`, then `node server.js`, then open http://localhost:3001.
