@@ -5,6 +5,7 @@ import {getFlavors} from "../store/flavors";
 import {getProducts} from "../store/products";
 import {getCurrentUser} from "../store/auth";
 import {addToCart} from "../store/cart";
+import AmountInput from "./common/amountInput";
 import { postReview, getReviews } from "../store/reviews";
 import Rating from '@material-ui/lab/Rating';
 
@@ -92,13 +93,9 @@ class ProductPage extends Component {
                 <div className="card-body text-center">
                     <Row>
                         {/* show input for choosing amount */}
-                        <input className="rounded mr-4 mb-2" 
-                            type="number" 
-                            style={{width:60}} 
-                            value={this.state.amount} 
-                            onChange={({ currentTarget:input }) => {
-                                if (input.value >= 1) return this.setState({amount: parseInt(input.value)})
-                            }} />                    
+                        <AmountInput className="mr-4 mb-2"
+                            value={this.state.amount}
+                            onChange={amount => this.setState({amount})} />                    
 
                         <button  className="btn btn-primary" 
                             onClick = {()=>this.handleAddToCart(product)}>Add to cart</button>

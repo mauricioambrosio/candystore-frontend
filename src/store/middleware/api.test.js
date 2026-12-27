@@ -4,7 +4,7 @@ import api from "./api";
 import reducer from "../reducer";
 import http from "../services/http";
 import { redirectTo } from "../services/navigation";
-import { addToCart, cartPostFailed, postCart } from "../cart";
+import { addToCart } from "../cart";
 import { isLoggedIn, loggedInWithJwt } from "../auth";
 
 // answers come from here, so the tests need no server
@@ -34,18 +34,18 @@ const failWith = (status, data) =>
   );
 
 test("an expired login signs out, goes to login and keeps the cart", async () => {
-  // thunks need the default middleware, so call postCart by hand
   store.dispatch(loggedInWithJwt({ token: "test-token", rid: -1 }));
   store.dispatch(addToCart(item));
   failWith(401, "Token expired.");
 
-  await expect(postCart({})(store.dispatch, store.getState)).rejects.toThrow();
+  await expect(
+    store.dispatch({ type: "api/callBegan", payload: { url: "/orders", onError: "test/failed" } })
+  ).rejects.toThrow();
 
   expect(isLoggedIn()).toBe(false);
   expect(redirectTo).toHaveBeenCalledWith("/login?expired=1");
   expect(store.getState().entities.cart).toEqual([item]);
-  // this action shows an alert and reloads the page
-  expect(actions).not.toContain(cartPostFailed.type);
+  expect(actions).not.toContain("test/failed");
 });
 
 test("a 401 for a missing permission does not sign out", async () => {

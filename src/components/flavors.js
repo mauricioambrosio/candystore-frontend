@@ -5,6 +5,7 @@ import {getFlavors} from "../store/flavors";
 import {getProducts} from "../store/products";
 import {getCurrentUser} from "../store/auth";
 import {addToCart} from "../store/cart";
+import AmountInput from "./common/amountInput";
 import {Switch} from "antd";
 import {Row, Col, Container} from "react-bootstrap";
 import sortList from "./common/sortList";
@@ -124,13 +125,9 @@ class Flavors extends Component {
                 <div className="card-body">
                     <Row>
                         {/* select amount */}
-                        <input className="rounded mr-3 mb-2" 
-                            type="number" 
-                            style={{width:60}} 
-                            value={this.state.amount} 
-                            onChange={({ currentTarget:input }) => {
-                                if (input.value >= 1) return this.setState({amount: parseInt(input.value)})
-                            }} />                    
+                        <AmountInput className="mr-3 mb-2"
+                            value={this.state.amount}
+                            onChange={amount => this.setState({amount})} />                    
                         {/* add to cart in redux store */}
                         <button className="btn btn-primary mb-2" 
                                 onClick = {()=>this.handleAddToCart(custom, this.state.addedFlavors)}>
