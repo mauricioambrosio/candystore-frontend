@@ -12,7 +12,7 @@ const FormDatePicker = ({ name, label, error, value, ...rest }) => {
                 name={name}
                 id={name}
                 className="form-control"
-                value={moment(value)}
+                value={value ? moment(value) : null}
             />
 
             {/* show validate error message */}

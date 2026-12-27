@@ -123,7 +123,7 @@ class ProductPage extends Component {
                     }}
                 />: null}
 
-                show review card for each review
+                {/* show review card for each review */}
                 {this.state.showReviews? currentProductReviews.map(review => <ReviewCard key={review._id} data={review}/>): null}
    
             </Container>  );

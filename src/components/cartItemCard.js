@@ -45,9 +45,10 @@ class CartItemCard extends Component {
                                 value={cartItem.amount} 
                                 onChange={({ currentTarget:input }) => {
                                     if (input.value >= 1) {
-                                        const value = input.value;
+                                        // input values are text: store a whole number
+                                        const value = parseInt(input.value, 10);
                                         this.handleEditInCart({...cartItem, amount:value});
-                                        this.setState({amount: parseInt(value)})
+                                        this.setState({amount: value})
                                     }
                                 }} />  
                             

@@ -17,9 +17,20 @@ const CUSTOMIZED_ID = 0;
 class Flavors extends Component {
     state = {addedFlavors:[], amount: 1}
 
-    // get flavors using redux action for dispatch
+    // get flavors using redux action for dispatch.
+    // the custom product is missing if this is the first page visited, so get the products too
     async componentDidMount(){
-        await this.props.getFlavors();
+        try {
+            const requests = [this.props.getFlavors()];
+            if (!this.getCustom()) requests.push(this.props.getProducts());
+            await Promise.all(requests);
+        } catch (err) {
+            console.log(err.message);
+        }
+    }
+
+    getCustom(){
+        return this.props.products.find(product => product.pid===CUSTOMIZED_ID);
     }
 
     // add custom product with selected flavors to cart
@@ -38,8 +49,17 @@ class Flavors extends Component {
 
     render() { 
         // get custom product
-        const custom = this.props.products.find(product => product.pid===CUSTOMIZED_ID);
-        
+        const custom = this.getCustom();
+
+        // products are still loading, or could not be loaded
+        if (!custom) return (
+            <Container style={{maxWidth:600}}>
+                <h3>Customize</h3>
+                <ColoredLine color="grey" height={1} />
+                <h4 className="text-center">{this.props.productsLoading ? "Loading..." : "Not available right now."}</h4>
+            </Container>
+        );
+
         // calculate final product price by taking into account flavor prices and amount
         let totalPrice = custom.price;
         totalPrice += this.state.addedFlavors.map(flavor => flavor.price).reduce((a,b) => a+b, 0);
@@ -129,12 +149,14 @@ const mapStateToProps = (state) => ({
     currentUser: state.auth.currentUser,
     products: state.entities.products.list,
     loading: state.entities.flavors.loading,
+    productsLoading: state.entities.products.loading,
     flavors: state.entities.flavors.list,
   });
   
 // map redux store dispatch functions to this.props
 const mapDispatchToProps = (dispatch) => ({
     getFlavors: () => dispatch(getFlavors()),
+    getProducts: () => dispatch(getProducts()),
     getCurrentUser: () => dispatch(getCurrentUser()),
     addToCart: (product) => dispatch(addToCart(product))
   });

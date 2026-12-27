@@ -8,14 +8,10 @@ import TextArea from "./textArea";
 import {Switch} from "antd";
 
 import TagsInput from "./tagsInput";
-import BaseJoi from "joi-browser";
-import ImageExtention from "joi-image-extension";
+import Joi from "joi-browser";
 
 
 const IMAGE_UPLOADER_NAME = "pictures";
-
-// add image extension to joi
-const Joi = BaseJoi.extend(ImageExtention);
 
 // form components can inherit this class and have access to 
 // its render, handle, and validate methods.

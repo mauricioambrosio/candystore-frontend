@@ -9,7 +9,7 @@ In the project directory, you can run:
 ### `npm start`
 
 Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Open [http://localhost:3001](http://localhost:3001) to view it in the browser.
 
 The page will reload if you make edits.\
 You will also see any lint errors in the console.
@@ -68,3 +68,29 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+
+## Deploy to Heroku
+
+The same code can run in more than one Heroku account. Nothing in it belongs to one account: `server.js` serves the build, `Procfile` starts it, and the API address comes from a config variable.
+
+For each account:
+
+```
+heroku login
+heroku create <app-name> --remote <remote-name> --buildpack heroku/nodejs
+heroku config:set REACT_APP_API_URL=https://<api-app>.herokuapp.com/api --remote <remote-name>
+git push <remote-name> <branch>:main
+```
+
+- Use a different `<remote-name>` for each account, for example `heroku-second`. `heroku login` switches the active account; run it again before pushing to the other one.
+- `REACT_APP_API_URL` is required, and must be set before the first deploy. The `.env` files are not in git, so without it the built site has no API address and every request fails.
+- API addresses:
+  - In use for now: `https://candystore-api-mbeua-dad3fecac6ec.herokuapp.com/api`
+  - Original, in the repository owner's account: `https://candystore-backend-api.herokuapp.com/api`
+- The address is written into the build. After changing it, deploy again; a restart is not enough.
+- Everything in a `REACT_APP_` variable is visible to visitors, so never put a secret there.
+- An app that already uses another buildpack also starts with this `Procfile`. Check its buildpacks (`heroku buildpacks`) before deploying there.
+
+On a new copy of the project, create `.env.development` and `.env.production` from `.env.example`.
+
+To try the production build on your computer: `npm run build`, then `node server.js`, then open http://localhost:3001.
