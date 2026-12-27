@@ -1,79 +1,130 @@
-# Getting Started with Create React App
+# Candy Store website
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The website of the Candy Store: customers browse sweets, build their own candy and place orders, and employees manage orders and stock. It is a React single-page app that gets all its data from the [Candy Store API](https://github.com/mauricioambrosio/candystore).
 
-## Available Scripts
+**Live site:** https://candystore.mtcambrosio.com
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+**Everyone**
+- Browse the menu, with average ratings
+- Read product reviews
+- Build a custom candy by choosing flavors
+- Keep a cart, which is saved in the browser
 
-Runs the app in the development mode.\
-Open [http://localhost:3001](http://localhost:3001) to view it in the browser.
+**Customers**
+- Register, log in and edit their profile
+- Place orders, paid in cash on delivery
+- See and cancel their own orders
+- Review products
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+**Employees**
+- See sales statistics as charts
+- Process, cancel and reopen orders
+- Add, edit, delete and restore products and flavors
 
-### `npm test`
+## Built with
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- [React 17](https://react.dev) and React Router 5, built with Create React App (`react-scripts` 5)
+- [Redux Toolkit](https://redux-toolkit.js.org), with `redux-persist` to keep data in the browser
+- Bootstrap 4, Ant Design and Material UI
+- Axios for API requests, and Joi for form validation
+- Jest and React Testing Library
 
-### `npm run build`
+## Getting started
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+You need [Node.js 22](https://nodejs.org) and a running copy of the [API](https://github.com/mauricioambrosio/candystore).
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. Get the code and install the packages:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+   ```
+   git clone https://github.com/mauricioambrosio/candystore-frontend.git
+   cd candystore-frontend
+   npm install
+   ```
 
-### `npm run eject`
+2. Create a file named `.env.development`:
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+   ```
+   REACT_APP_API_URL=http://localhost:3000/api
+   PORT=3001
+   ```
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+3. Start the API on port 3000, then the website:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+   ```
+   npm start
+   ```
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+4. Open http://localhost:3001.
 
-## Learn More
+To log in as an employee, turn on **Employee?** on the login page. Employee accounts are created through the API by an admin; the Register page only creates customers.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Configuration
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+| Variable | Needed | What it does |
+|---|---|---|
+| `REACT_APP_API_URL` | Yes | Address of the API, ending in `/api` |
+| `PORT` | No | Port for `npm start`. Use 3001, because the API uses 3000 |
 
-### Code Splitting
+- `npm start` reads `.env.development`, and `npm run build` reads `.env.production`. Neither is in git; `.env.example` shows what they contain.
+- The API address is written into the site when it is built. After changing it, build again.
+- Visitors can read every `REACT_APP_` value, so never put a secret in one.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Commands
 
-### Analyzing the Bundle Size
+| Command | What it does |
+|---|---|
+| `npm start` | Runs the site for development and reloads it when you save |
+| `npm test` | Runs the tests and repeats them when files change |
+| `npm run build` | Creates the production site in `build/` |
+| `node server.js` | Serves `build/` at http://localhost:3001 |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+To run the tests once, set `CI=true` first.
 
-### Making a Progressive Web App
+## Project structure
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+```
+public/              Page template, icons and images
+src/
+  App.js             Pages and their addresses
+  components/        One file per page or card
+    common/          Shared inputs and the base form with validation
+  store/             Redux: login, cart, products, flavors, orders, reviews
+    middleware/      Sends API requests and handles expired logins
+    services/        Axios setup and small helpers
+server.js, Procfile  Serve the production build on Heroku
+```
 
-### Advanced Configuration
+Pages do not call the API directly. They dispatch an action from `src/store/`, and `src/store/middleware/api.js` sends the request.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Deployment
 
-### Deployment
+| API | Address |
+|---|---|
+| In use for now | `https://candystore-api-mbeua-dad3fecac6ec.herokuapp.com/api` |
+| Original | `https://candystore-backend-api.herokuapp.com/api` |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### Static hosting, such as Hostinger
 
-### `npm run build` fails to minify
+The live site is hosted this way, and it is uploaded by hand: merging to `master` does not update it.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. Set `REACT_APP_API_URL` in `.env.production`.
+2. Run `npm run build`.
+3. Upload everything **inside** `build/` to the site's folder, and keep the `.htaccess` file already there.
 
-## Deploy to Heroku
+Addresses such as `/products` exist only inside the app, so the host must answer them with `index.html`. On a new Apache-style host, this `.htaccess` does that:
 
-The same code can run in more than one Heroku account. Nothing in it belongs to one account: `server.js` serves the build, `Procfile` starts it, and the API address comes from a config variable.
+```
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
+```
 
-For each account:
+### Heroku
+
+`Procfile` and `server.js` are ready for Heroku. Set the API address **before** the first deploy, because Heroku builds the site during the deploy:
 
 ```
 heroku login
@@ -82,15 +133,4 @@ heroku config:set REACT_APP_API_URL=https://<api-app>.herokuapp.com/api --remote
 git push <remote-name> <branch>:main
 ```
 
-- Use a different `<remote-name>` for each account, for example `heroku-second`. `heroku login` switches the active account; run it again before pushing to the other one.
-- `REACT_APP_API_URL` is required, and must be set before the first deploy. The `.env` files are not in git, so without it the built site has no API address and every request fails.
-- API addresses:
-  - In use for now: `https://candystore-api-mbeua-dad3fecac6ec.herokuapp.com/api`
-  - Original, in the repository owner's account: `https://candystore-backend-api.herokuapp.com/api`
-- The address is written into the build. After changing it, deploy again; a restart is not enough.
-- Everything in a `REACT_APP_` variable is visible to visitors, so never put a secret there.
-- An app that already uses another buildpack also starts with this `Procfile`. Check its buildpacks (`heroku buildpacks`) before deploying there.
-
-On a new copy of the project, create `.env.development` and `.env.production` from `.env.example`.
-
-To try the production build on your computer: `npm run build`, then `node server.js`, then open http://localhost:3001.
+To deploy to more than one account, use a different `<remote-name>` for each.
