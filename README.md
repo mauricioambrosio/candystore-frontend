@@ -83,9 +83,14 @@ git push <remote-name> <branch>:main
 ```
 
 - Use a different `<remote-name>` for each account, for example `heroku-second`. `heroku login` switches the active account; run it again before pushing to the other one.
-- `REACT_APP_API_URL` is optional. Without it, the address in `.env.production` is used.
+- `REACT_APP_API_URL` is required, and must be set before the first deploy. The `.env` files are not in git, so without it the built site has no API address and every request fails.
+- API addresses:
+  - In use for now: `https://candystore-api-mbeua-dad3fecac6ec.herokuapp.com/api`
+  - Original, in the repository owner's account: `https://candystore-backend-api.herokuapp.com/api`
 - The address is written into the build. After changing it, deploy again; a restart is not enough.
 - Everything in a `REACT_APP_` variable is visible to visitors, so never put a secret there.
 - An app that already uses another buildpack also starts with this `Procfile`. Check its buildpacks (`heroku buildpacks`) before deploying there.
+
+On a new copy of the project, create `.env.development` and `.env.production` from `.env.example`.
 
 To try the production build on your computer: `npm run build`, then `node server.js`, then open http://localhost:3001.
