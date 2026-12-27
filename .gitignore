@@ -14,6 +14,9 @@
 # misc
 .DS_Store
 
+# exported chat files, such as 2026-12-27-063700-title.txt
+/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]-*.txt
+
 # environment files (.env.example is the tracked template)
 .env
 .env.development
