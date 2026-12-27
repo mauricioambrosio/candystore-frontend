@@ -6,7 +6,8 @@ import {Container, Row, Col} from "react-bootstrap";
 import {getProducts} from "../store/products";
 import {getFlavors} from "../store/flavors";
 import {getCurrentUser} from "../store/auth";
-import {removeFromCart, editInCart} from "../store/cart"; 
+import {removeFromCart, editInCart, isValidAmount, MAX_AMOUNT} from "../store/cart"; 
+import AmountInput from "./common/amountInput";
 import {connect} from "react-redux";
 
 // the dispatch functions call respective redux dispatch actions 
@@ -39,18 +40,9 @@ class CartItemCard extends Component {
                         <div className="mr-auto pr-2 pl-2">
                             
                             {/* edit amount of item in order line */}
-                            <input className="rounded" 
-                                type="number" 
-                                style={{width:60}} 
-                                value={cartItem.amount} 
-                                onChange={({ currentTarget:input }) => {
-                                    if (input.value >= 1) {
-                                        // input values are text: store a whole number
-                                        const value = parseInt(input.value, 10);
-                                        this.handleEditInCart({...cartItem, amount:value});
-                                        this.setState({amount: value})
-                                    }
-                                }} />  
+                            <AmountInput
+                                value={cartItem.amount}
+                                onChange={amount => this.handleEditInCart({...cartItem, amount})} />  
                             
                             
                         </div>
@@ -69,6 +61,11 @@ class CartItemCard extends Component {
                         </div>
                         
                     </div>
+
+                    {/* carts saved by older versions may hold amounts that cannot be ordered */}
+                    {!isValidAmount(cartItem.amount)
+                    ? <div className="alert alert-danger mt-2">{`Choose a whole number from 1 to ${MAX_AMOUNT}.`}</div>
+                    : null}
                 </div>
             </div>
          );

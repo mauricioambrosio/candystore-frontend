@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { apiCallBegan } from "./api";
 import _ from "underscore";
 
-const TOKEN_KEY = "candystore:userToken";
+export const TOKEN_KEY = "candystore:userToken";
 const RID = "candystore:rid";
 
 const CUSTOMER_RID = -1;
@@ -54,6 +54,12 @@ export const {
   currentUserReceived,
   currentUserUpdated,
 } = slice.actions;
+
+// true for actions that sign a user in or out: data of the previous user must be cleared
+export const isUserChange = (action) =>
+  action.type === loggedOut.type ||
+  action.type === loggedInWithJwt.type ||
+  (action.type === currentUserReceived.type && _.isEmpty(action.payload));
 
 export const register = (user) =>
   apiCallBegan({

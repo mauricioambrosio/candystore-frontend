@@ -3,6 +3,19 @@ import { apiCallBegan } from "./api";
 import { isEmployee, isLoggedIn } from "./auth";
 import _ from "underscore";
 
+// most units of one product in an order line. the backend has the same limit
+export const MAX_AMOUNT = 100;
+
+export const MUST_LOGIN = "You must log in as a customer to complete an order.";
+
+// carts saved by older versions may hold text, decimals or amounts over the limit
+export const isValidAmount = (amount) =>
+  Number.isInteger(Number(amount)) && amount >= 1 && amount <= MAX_AMOUNT;
+
+// closest whole number that can be ordered
+export const toAmount = (value) =>
+  Math.min(Math.max(Math.trunc(Number(value)) || 1, 1), MAX_AMOUNT);
+
 // cart slice for reducer
 const slice = createSlice({
   name: "cart",
@@ -26,7 +39,7 @@ const slice = createSlice({
       // if edited item is already in cart increase its amount  
       if (cartItemKeys.includes(toEditKey)) {
         const index = cartItemKeys.indexOf(toEditKey);
-        cart[index].amount = toEdit.amount;
+        cart[index].amount = toAmount(toEdit.amount);
       }
     },
 
@@ -41,11 +54,11 @@ const slice = createSlice({
       if (cartItemKeys.includes(newItemKey)) {
         const index = cartItemKeys.indexOf(newItemKey);
         // carts saved by older versions may hold the amount as text
-        cart[index].amount = Number(cart[index].amount) + Number(newItem.amount);
+        cart[index].amount = toAmount(Number(cart[index].amount) + Number(newItem.amount));
       } 
       // else, add new item it to cart
       else{
-        cart.push(newItem);
+        cart.push({...newItem, amount: toAmount(newItem.amount)});
       }
     },
 
@@ -66,12 +79,6 @@ const slice = createSlice({
     clearedCart: (cart, action) => {
       cart.splice(0, cart.length);
     },
-    
-    cartPostFailed: (cart, action) => {
-      window.alert(action.payload);
-      console.log(action.payload);
-      window.location.reload();
-    }
   },
 });
 
@@ -84,7 +91,6 @@ export const {
   addedToCart, 
   removedFromCart, 
   editedInCart, 
-  cartPostFailed, 
   clearedCart } = slice.actions;
 
 
@@ -94,14 +100,15 @@ export const editInCart = (product) => editedInCart(product);
 export const clearCart = () => clearedCart();
 
 
+// only customers can order
+export const canOrder = () => isLoggedIn() && !isEmployee();
+
 export const postCart = (cart) => (dispatch, getState) => {
   // if user is not authenticated or is employee, do not post
-  if (!isLoggedIn() || isEmployee()) {
-    const mustLoginMessage = "You have to login as a customer to be able to complete orders!";
-    window.alert(mustLoginMessage);
+  if (!canOrder()) {
     throw {
       response: {
-        data: mustLoginMessage,
+        data: MUST_LOGIN,
         status: 400,
       },
     };
@@ -113,7 +120,6 @@ export const postCart = (cart) => (dispatch, getState) => {
       method: "post",
       data: cart,
       onSuccess: cartPosted.type,
-      onError: cartPostFailed.type
     })
   );
 };

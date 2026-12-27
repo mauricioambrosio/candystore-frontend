@@ -3,6 +3,7 @@ import {Col, Row} from "react-bootstrap";
 
 import {Link} from "react-router-dom";
 import {addToCart} from "../store/cart";
+import AmountInput from "./common/amountInput";
 import Rating from '@material-ui/lab/Rating';
 
 import {getReviews} from "../store/reviews";
@@ -77,13 +78,9 @@ class ProductCard extends Component{
                     }>Add to cart</button>
 
                     {/* input to choose amount to be added to cart */}
-                    <input className="mt-2 rounded" 
-                        type="number" 
-                        style={{width:60}} 
-                        value={this.state.amount} 
-                        onChange={({ currentTarget:input }) => {
-                            if (input.value >= 1) return this.setState({amount: parseInt(input.value)})
-                        }} />                    
+                    <AmountInput className="mt-2"
+                            value={this.state.amount}
+                            onChange={amount => this.setState({amount})} />                    
                 </Col>   
             </div>
 
