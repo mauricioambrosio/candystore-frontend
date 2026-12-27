@@ -5,7 +5,7 @@ import { getCurrentUser } from "../store/auth";
 import { connect } from "react-redux";
 import ProductCard from "./productCard";
 
-import {Container, Grid, Row, Col} from "react-bootstrap";
+import {Container, Row, Col} from "react-bootstrap";
 
 import ColoredLine from "./common/coloredLine";
 

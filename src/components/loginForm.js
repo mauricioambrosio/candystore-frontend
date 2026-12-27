@@ -12,6 +12,7 @@ const EMAIL = "Email";
 const PASSWORD = "Password";
 const IS_EMPLOYEE = "Employee?"
 const LOGIN = "Login";
+const SESSION_EXPIRED = "Your session expired. Please log in again.";
 
 // login form uses the login function from the redux store
 class LoginForm extends Form {
@@ -55,11 +56,15 @@ class LoginForm extends Form {
   render() {
     if (isLoggedIn()) return <Redirect to="/" />;
 
+    // set by the api middleware when the login has expired
+    const expired = new URLSearchParams(this.props.location.search).get("expired") === "1";
+
     return (
       
       <div className="d-flex justify-content-center">
         <div className="p-4 rounded shadow" style={{marginTop: 90}}>
           <h1>{LOGIN}</h1>
+          {expired ? <div className="alert alert-warning" role="alert">{SESSION_EXPIRED}</div> : null}
 
           {/* render inputs and button */}
           <form onSubmit={this.handleSubmit}>

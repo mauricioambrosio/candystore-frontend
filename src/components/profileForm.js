@@ -32,7 +32,8 @@ class ProfileForm extends Form {
       firstname: "",
       lastname: "",
       ssn: "",
-      birthdate: new Date(),
+      // null: no birthdate given. the backend cannot save an empty text
+      birthdate: null,
       gender: "",
       phone_number:"",
       address: "",
@@ -48,7 +49,7 @@ class ProfileForm extends Form {
     
     if (isEmployee() && currentUser.ssn) data.ssn = currentUser.ssn;
     
-    if (currentUser.birthdate) data.birthdate = new Date(currentUser.birthdate);
+    data.birthdate = currentUser.birthdate ? new Date(currentUser.birthdate) : null;
     if (currentUser.gender) data.gender = currentUser.gender;
     if (currentUser.phone_number) data.phone_number = currentUser.phone_number;
     if (currentUser.address) data.address = currentUser.address;
@@ -81,6 +82,7 @@ class ProfileForm extends Form {
     ssn: Joi.string().max(32).allow(null, "").label(SOCIAL_SECURITY_NUMBER),
     birthdate: Joi.date()
       .max(new Date().setDate(new Date().getDate() - 1))
+      .allow(null)
       .label(BIRTHDATE),
     gender: Joi.string().valid("M", "F").allow(null, "").label(GENDER),
     phone_number: Joi.string().max(32).allow(null, "").label(PHONE_NUMBER),
@@ -144,7 +146,7 @@ class ProfileForm extends Form {
             {this.renderDatePicker(
               "birthdate",
               BIRTHDATE,
-              new Date(),
+              null,
               !edit,
               function (current) {
                 return current > moment().endOf("day");

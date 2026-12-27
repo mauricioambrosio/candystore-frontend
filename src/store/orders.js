@@ -2,7 +2,6 @@ import { createSlice } from "@reduxjs/toolkit";
 import { apiCallBegan } from "./api";
 import { isLoggedIn } from "./auth";
 import _ from "underscore";
-import stats from "../components/stats";
 
 
 const slice = createSlice({

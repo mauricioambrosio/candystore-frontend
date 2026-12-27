@@ -40,7 +40,8 @@ const slice = createSlice({
       // if added item is already in cart increase its amount
       if (cartItemKeys.includes(newItemKey)) {
         const index = cartItemKeys.indexOf(newItemKey);
-        cart[index].amount += newItem.amount; 
+        // carts saved by older versions may hold the amount as text
+        cart[index].amount = Number(cart[index].amount) + Number(newItem.amount);
       } 
       // else, add new item it to cart
       else{
@@ -54,7 +55,7 @@ const slice = createSlice({
       // generate cart item key based on product id and flavor ids
       const toRemoveKey = genItemKey(toRemove);
       // generate array of item keys in cart
-      const cartItemKeys = cart.map(item => genItemKey(toRemove));
+      const cartItemKeys = cart.map(item => genItemKey(item));
       // if item is in cart remove it
       if (cartItemKeys.includes(toRemoveKey)) {
         const index = cartItemKeys.indexOf(toRemoveKey);
