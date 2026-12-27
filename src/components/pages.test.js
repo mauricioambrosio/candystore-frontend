@@ -78,6 +78,20 @@ const saveProfile = async (birthdate) => {
   return http.request.mock.calls.find(([request]) => request.method === "put")[0].data;
 };
 
+test("an employee without an SSN sends null, not an empty text", async () => {
+  store.dispatch(loggedInWithJwt({ token: "test-token", rid: 1 }));
+  answer({ "/employees/me": { eid: 1, firstname: "Test", lastname: "Employee", ssn: null } });
+  open("/profile", "/profile", ProfileForm);
+  await screen.findByDisplayValue("Test");
+  fireEvent.click(screen.getByRole("switch"));
+  fireEvent.click(screen.getByText("Save"));
+  await waitFor(() =>
+    expect(http.request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: "put", data: expect.objectContaining({ ssn: null }) })
+    )
+  );
+});
+
 test("a profile without a birthdate can be saved", async () => {
   expect((await saveProfile(null)).birthdate).toBeNull();
 });

@@ -94,6 +94,8 @@ class ProfileForm extends Form {
     // disable edit
     this.setState({ edit: false });
     const data = { ...this.state.data };
+    // SSNs must be unique in the backend, so only one employee could have an empty text
+    data.ssn = data.ssn || null;
     try {
       // call dispatch action function to update current user
       await this.props.updateCurrentUser(data);
