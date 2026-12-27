@@ -1,11 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { apiCallBegan } from "./api";
-import { isLoggedIn } from "./auth";
+import { isUserChange } from "./auth";
 import _ from "underscore";
+
+const initialState = { list: [], loading: false};
 
 const slice = createSlice({
   name: "myOrders",
-  initialState: { list: [], loading: false},
+  initialState,
   reducers: {
     // action => action handler
     myOrdersRequested: (myOrders, action) => {
@@ -28,6 +30,8 @@ const slice = createSlice({
       console.log(action.payload);
     }
   },
+  // these orders belong to the user who was logged in
+  extraReducers: (builder) => builder.addMatcher(isUserChange, () => initialState),
 });
 
 // expose action handlers
